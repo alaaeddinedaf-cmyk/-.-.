@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسابقة الإيمان</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#C9A84C;--gold-light:#E8C96E;--gold-dark:#8B6914;
+  --dark:#08080E;--dark2:#10101A;--dark3:#181825;
+  --green:#1B6B3A;--green-light:#27A85A;
+  --white:#F5F0E8;--cream:#EDE3C8;
+  --red:#C0392B;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Tajawal',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(201,168,76,.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(27,107,58,.08) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.geo{position:fixed;inset:0;z-index:0;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A84C' stroke-width='1'%3E%3Cpolygon points='40,5 75,25 75,55 40,75 5,55 5,25'/%3E%3Cpolygon points='40,15 65,30 65,50 40,65 15,50 15,30'/%3E%3C/g%3E%3C/svg%3E");}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.screen{display:none;width:100%;animation:fadeUp .45s ease;}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.top-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:rgba(8,8,14,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,168,76,.12);}
+.top-logo{font-family:'Amiri',serif;color:var(--gold);font-size:1.05rem;}
+.top-coins{display:flex;align-items:center;gap:6px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:50px;padding:5px 14px;font-weight:800;color:var(--gold);font-size:.95rem;cursor:pointer;transition:.2s;}
+.top-coins:hover{background:rgba(201,168,76,.22);}
+.top-nav{display:flex;gap:8px;}
+.nav-btn{background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(245,240,232,.65);border-radius:10px;padding:6px 14px;font-family:'Tajawal',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;}
+.nav-btn:hover,.nav-btn.active{border-color:var(--gold);color:var(--gold);}
+.game-header{text-align:center;margin:80px 0 28px;}
+.bismillah{font-family:'Amiri',serif;font-size:1.5rem;color:var(--gold);margin-bottom:10px;}
+.game-title{font-family:'Amiri',serif;font-size:clamp(2rem,7vw,3.8rem);font-weight:700;background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--gold-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:5px;}
+.subtitle{color:rgba(245,240,232,.4);font-size:.88rem;font-weight:300;letter-spacing:3px;}
+.deco{display:flex;align-items:center;gap:10px;margin:18px 0;width:100%;max-width:360px;}
+.deco::before,.deco::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.deco span{color:var(--gold);font-size:.95rem;}
+.card{background:linear-gradient(135deg,rgba(255,255,255,.044),rgba(255,255,255,.01));border:1px solid rgba(201,168,76,.18);border-radius:22px;padding:26px;width:100%;backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(201,168,76,.08);}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin:18px 0;}
+.cat-btn{background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(201,168,76,.22);border-radius:16px;padding:16px 12px;cursor:pointer;transition:.3s;text-align:center;color:var(--white);font-family:'Tajawal',sans-serif;}
+.cat-btn:hover,.cat-btn.selected{border-color:var(--gold);background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.18);}
+.cat-icon{font-size:1.7rem;display:block;margin-bottom:5px;}
+.cat-name{font-size:.92rem;font-weight:700;display:block;}
+.cat-count{font-size:.72rem;color:rgba(245,240,232,.42);display:block;margin-top:3px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 30px;border-radius:50px;border:none;font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:.3s;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--dark);box-shadow:0 8px 24px rgba(201,168,76,.28);}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(201,168,76,.45);}
+.btn-outline{background:transparent;border:1px solid rgba(201,168,76,.4);color:var(--gold);padding:10px 24px;border-radius:50px;font-family:'Tajawal',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:.3s;}
+.btn-outline:hover{background:rgba(201,168,76,.1);border-color:var(--gold);}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:14px;margin-top:72px;}
+.q-num{font-size:.82rem;color:var(--gold);font-weight:700;letter-spacing:1px;}
+.score-badge{background:rgba(201,168,76,.14);border:1px solid rgba(201,168,76,.28);border-radius:50px;padding:5px 13px;font-size:.82rem;font-weight:700;color:var(--gold);}
+.progress-bar{width:100%;height:4px;background:rgba(255,255,255,.07);border-radius:4px;margin-bottom:18px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:4px;transition:width .5s ease;}
+.timer-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:12px;}
+.timer-svg{transform:rotate(-90deg);}
+.t-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:4;}
+.t-fill{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s;}
+.timer-num{font-size:1.2rem;font-weight:800;color:var(--gold);margin-top:5px;}
+.q-card{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(201,168,76,.18);border-radius:20px;padding:24px;width:100%;margin-bottom:14px;box-shadow:0 16px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(201,168,76,.08);}
+.q-tag{display:inline-block;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.28);color:var(--gold);font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:50px;letter-spacing:1px;margin-bottom:12px;}
+.q-text{font-family:'Amiri',serif;font-size:clamp(1.1rem,2.6vw,1.45rem);line-height:1.9;color:var(--cream);text-align:center;}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;}
+@media(max-width:480px){.answers{grid-template-columns:1fr;}}
+.ans-btn{background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:13px;padding:14px 13px;cursor:pointer;transition:.22s;text-align:right;color:var(--white);font-family:'Tajawal',sans-serif;font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:8px;}
+.ans-btn:hover:not(:disabled){border-color:rgba(201,168,76,.5);background:rgba(201,168,76,.08);transform:translateY(-2px);}
+.ans-btn.correct{border-color:var(--green-light);background:rgba(39,168,90,.14);color:#7EFFA5;animation:cpop .4s ease;}
+.ans-btn.wrong{border-color:var(--red);background:rgba(192,57,43,.14);color:#FF7C7C;animation:cshake .4s ease;}
+.ans-btn:disabled{cursor:not-allowed;}
+@keyframes cpop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes cshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ans-lbl{width:25px;height:25px;min-width:25px;border-radius:7px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;color:var(--gold);}
+.diff-badge{display:inline-block;padding:2px 8px;border-radius:50px;font-size:.67rem;font-weight:700;letter-spacing:1px;margin-right:5px;}
+.diff-easy{background:rgba(39,168,90,.2);color:#7EFFA5;border:1px solid rgba(39,168,90,.3);}
+.diff-medium{background:rgba(241,196,15,.2);color:#F1C40F;border:1px solid rgba(241,196,15,.3);}
+.diff-hard{background:rgba(231,76,60,.2);color:#FF7C7C;border:1px solid rgba(231,76,60,.3);}
+.streak-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,150,0,.14);border:1px solid rgba(255,150,0,.3);border-radius:50px;padding:4px 11px;font-size:.78rem;color:#FFB347;font-weight:700;}
+.pu-bar{display:flex;gap:7px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;}
+.pu-btn{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);color:var(--gold);border-radius:50px;padding:5px 13px;font-family:'Tajawal',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:.2s;}
+.pu-btn:hover{background:rgba(201,168,76,.22);}
+.feedback-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);background:var(--dark3);border:2px solid var(--gold);border-radius:20px;padding:26px 42px;text-align:center;z-index:200;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 40px 100px rgba(0,0,0,.8);min-width:230px;}
+.feedback-popup.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;}
+.fb-icon{font-size:2.8rem;margin-bottom:8px;display:block;}
+.fb-text{font-family:'Amiri',serif;font-size:1.4rem;font-weight:700;}
+.fb-sub{font-size:.82rem;color:rgba(245,240,232,.52);margin-top:5px;}
+.result-circle{width:165px;height:165px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--pct)*3.6deg),rgba(255,255,255,.06) 0deg);display:flex;align-items:center;justify-content:center;margin:0 auto 26px;position:relative;box-shadow:0 0 60px rgba(201,168,76,.28);}
+.result-circle::before{content:'';position:absolute;inset:12px;border-radius:50%;background:var(--dark2);}
+.result-inner{position:relative;z-index:1;text-align:center;}
+.result-pts{font-family:'Amiri',serif;font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;}
+.result-lbl{font-size:.72rem;color:rgba(245,240,232,.42);}
+.result-stars{font-size:2rem;margin:10px 0 5px;letter-spacing:4px;}
+.result-msg{font-family:'Amiri',serif;font-size:1.35rem;color:var(--cream);margin-bottom:5px;}
+.result-sub{color:rgba(245,240,232,.48);font-size:.88rem;margin-bottom:6px;}
+.result-coins{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:50px;padding:7px 18px;font-size:.95rem;font-weight:700;color:var(--gold);margin-bottom:26px;}
+.btn-grp{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;}
+.shop-title{font-family:'Amiri',serif;font-size:2.3rem;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.shop-wallet{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:50px;padding:7px 20px;font-size:1rem;font-weight:800;color:var(--gold);margin:10px 0 22px;}
+.shop-section-title{font-family:'Amiri',serif;font-size:1.25rem;color:var(--gold);width:100%;margin:6px 0 4px;border-bottom:1px solid rgba(201,168,76,.15);padding-bottom:7px;}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;width:100%;margin-bottom:16px;}
+.shop-item{background:linear-gradient(135deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid rgba(201,168,76,.2);border-radius:17px;padding:20px 14px;text-align:center;transition:.3s;position:relative;overflow:hidden;}
+.shop-item.owned{border-color:var(--green-light);}
+.shop-item:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.4);}
+.shop-item-icon{font-size:2.4rem;display:block;margin-bottom:8px;}
+.shop-item-name{font-size:.95rem;font-weight:700;margin-bottom:3px;}
+.shop-item-desc{font-size:.75rem;color:rgba(245,240,232,.48);margin-bottom:12px;line-height:1.5;}
+.shop-price{display:inline-flex;align-items:center;gap:4px;font-size:.87rem;font-weight:700;color:var(--gold);margin-bottom:10px;}
+.shop-buy-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:50px;padding:8px;font-family:'Tajawal',sans-serif;font-size:.87rem;font-weight:700;color:var(--dark);cursor:pointer;transition:.2s;}
+.shop-buy-btn:hover{opacity:.9;transform:scale(1.02);}
+.shop-buy-btn:disabled{background:rgba(255,255,255,.07);color:rgba(245,240,232,.28);cursor:not-allowed;transform:none;}
+.owned-badge{position:absolute;top:9px;left:9px;background:rgba(39,168,90,.2);border:1px solid rgba(39,168,90,.4);color:#7EFFA5;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:50px;}
+.active-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;}
+.active-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(39,168,90,.12);border:1px solid rgba(39,168,90,.3);border-radius:50px;padding:4px 12px;font-size:.78rem;color:#7EFFA5;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark3);border:1px solid var(--gold);border-radius:50px;padding:9px 22px;font-size:.9rem;font-weight:700;color:var(--gold);z-index:999;transition:.4s;box-shadow:0 8px 30px rgba(0,0,0,.6);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.particles-layer{position:fixed;inset:0;pointer-events:none;z-index:300;}
+.particle{position:absolute;border-radius:50%;animation:burst 1s ease-out forwards;}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:var(--dx) scale(0)}}
+</style>
+</head>
+<body>
+<div class="geo"></div>
+<div id="particles" class="particles-layer"></div>
+<div id="feedback" class="feedback-popup">
+  <span class="fb-icon" id="fbIcon"></span>
+  <div class="fb-text" id="fbText"></div>
+  <div class="fb-sub" id="fbSub"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<div class="top-bar">
+  <div class="top-logo">﷽ مسابقة الإيمان</div>
+  <div class="top-nav">
+    <button class="nav-btn active" id="navHome" onclick="goHome()">🏠 الرئيسية</button>
+    <button class="nav-btn" id="navShop" onclick="openShop()">🛒 المتجر</button>
+  </div>
+  <div class="top-coins" onclick="openShop()">🪙 <span id="coinDisp">0</span></div>
+</div>
+
+<div class="wrap">
+
+<!-- WELCOME -->
+<div class="screen active" id="welcomeScreen">
+  <div class="game-header">
+    <div class="bismillah">﷽</div>
+    <h1 class="game-title">مسابقة الإيمان</h1>
+    <div class="subtitle">اختبر معلوماتك الدينية</div>
+  </div>
+  <div class="deco"><span>✦</span></div>
+  <div class="card" style="max-width:580px">
+    <p style="text-align:center;color:rgba(245,240,232,.6);margin-bottom:16px;font-size:.92rem;line-height:1.8">اختر التصنيف وأجب على الأسئلة لتجمع النقاط والعملات 🪙</p>
+    <div id="activeArea" class="active-chips" style="display:none"></div>
+    <div class="categories" id="catsGrid"></div>
+    <div style="text-align:center;margin-top:6px">
+      <div style="color:rgba(245,240,232,.4);font-size:.78rem;margin-bottom:13px">١٠ أسئلة عشوائية من بنك ضخم</div>
+      <button class="btn btn-gold" onclick="startGame()">ابدأ المسابقة ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quizScreen">
+  <div style="width:100%;max-width:680px">
+    <div class="quiz-top">
+      <span class="q-num" id="qNum">السؤال ١/١٠</span>
+      <div style="display:flex;gap:7px;align-items:center">
+        <span class="streak-pill" id="streakPill" style="display:none">🔥 <span id="streakCnt">0</span></span>
+        <span class="score-badge">⭐ <span id="scoreDisp">0</span></span>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <div id="puBar" class="pu-bar"></div>
+    <div class="timer-wrap">
+      <svg class="timer-svg" width="54" height="54" viewBox="0 0 54 54">
+        <circle class="t-bg" cx="27" cy="27" r="23"/>
+        <circle class="t-fill" id="tCircle" cx="27" cy="27" r="23" stroke-dasharray="144.5" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-num" id="tNum">15</div>
+    </div>
+    <div class="q-card">
+      <span class="q-tag" id="qTag"></span>
+      <p class="q-text" id="qText"></p>
+    </div>
+    <div class="answers" id="answersGrid"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="resultScreen">
+  <div style="text-align:center;width:100%;max-width:500px;padding-top:80px">
+    <div class="bismillah" style="margin-bottom:18px">الحمد لله</div>
+    <div class="result-circle" id="rCircle">
+      <div class="result-inner">
+        <span class="result-pts" id="rPts">0</span>
+        <span class="result-lbl">نقطة</span>
+      </div>
+    </div>
+    <div class="result-stars" id="rStars">⭐⭐⭐</div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="result-sub" id="rSub"></div>
+    <div class="result-coins" id="rCoins">🪙 +0 عملة</div>
+    <div class="btn-grp">
+      <button class="btn btn-gold" onclick="restartGame()">🔄 إعادة اللعب</button>
+      <button class="btn-outline" onclick="goHome()">🏠 الرئيسية</button>
+      <button class="btn-outline" onclick="openShop()">🛒 المتجر</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div class="screen" id="shopScreen">
+  <div style="width:100%;max-width:700px">
+    <div style="text-align:center;margin:80px 0 20px">
+      <div class="shop-title">🛒 متجر العملات</div>
+      <div class="shop-wallet">🪙 رصيدك: <span id="shopCoins">0</span> عملة</div>
+    </div>
+    <div id="shopContent"></div>
+    <div style="text-align:center;margin:10px 0 32px">
+      <button class="btn-outline" onclick="goHome()">← العودة للرئيسية</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ==================================================
+// QUESTIONS — 150+ questions across 6 categories
+// ==================================================
+const QDB = {
+  quran:{name:"القرآن الكريم",icon:"📖",q:[
+    {q:"كم عدد سور القرآن الكريم؟",a:["١١٤","١١٢","١١٦","١١٠"],c:0,d:"easy"},
+    {q:"ما أطول سورة في القرآن؟",a:["البقرة","آل عمران","النساء","الأعراف"],c:0,d:"easy"},
+    {q:"ما أقصر سورة في القرآن؟",a:["الكوثر","الفلق","العصر","الإخلاص"],c:0,d:"easy"},
+    {q:"في أي شهر نزل القرآن؟",a:["رمضان","شوال","محرم","ذو الحجة"],c:0,d:"easy"},
+    {q:"كم عدد أجزاء القرآن؟",a:["٣٠","٢٠","٢٥","٤٠"],c:0,d:"easy"},
+    {q:"ما السورة التي لا تبدأ بالبسملة؟",a:["التوبة","الفاتحة","البقرة","الكهف"],c:0,d:"medium"},
+    {q:"كم عدد آيات سورة الفاتحة؟",a:["٧","٥","٩","٦"],c:0,d:"easy"},
+    {q:"ما السورة التي تعادل ثلث القرآن؟",a:["الإخلاص","الفاتحة","البقرة","الكهف"],c:0,d:"medium"},
+    {q:"أي سورة تحتوي على آية الكرسي؟",a:["البقرة","آل عمران","النور","الأنعام"],c:0,d:"medium"},
+    {q:"كم مرة ذُكر اسم النبي محمد ﷺ في القرآن؟",a:["٤","٣","٧","١٠"],c:0,d:"hard"},
+    {q:"ما السورة المسماة 'قلب القرآن'؟",a:["يس","الفاتحة","الكهف","الرحمن"],c:0,d:"medium"},
+    {q:"ما أول سورة نزلت؟",a:["العلق","الفاتحة","البقرة","المدثر"],c:0,d:"easy"},
+    {q:"ما آخر سورة نزلت؟",a:["النصر","التوبة","البقرة","الفاتحة"],c:0,d:"medium"},
+    {q:"ما أول كلمة في القرآن؟",a:["اقرأ","بسم","قل","إن"],c:0,d:"easy"},
+    {q:"ما السورة التي تكررت فيها 'فبأي آلاء ربكما تكذبان'؟",a:["الرحمن","الطور","الواقعة","الشعراء"],c:0,d:"hard"},
+    {q:"كم عدد آيات سورة البقرة؟",a:["٢٨٦","٢٨٠","٢٩٠","٢٧٦"],c:0,d:"hard"},
+    {q:"ما أطول آية في القرآن؟",a:["آية الدَّين البقرة ٢٨٢","آية الكرسي","أول آية الطلاق","آية الولاية"],c:0,d:"medium"},
+    {q:"ما عدد السجدات في القرآن؟",a:["١٥","١٢","١٤","١٠"],c:0,d:"hard"},
+    {q:"ما اسم السورة التي تُقرأ يوم الجمعة؟",a:["الكهف","البقرة","آل عمران","الجمعة"],c:0,d:"medium"},
+    {q:"من كان أول من جمع القرآن في مصحف؟",a:["أبو بكر الصديق","عثمان","علي","عمر"],c:0,d:"medium"},
+    {q:"كم مرة ذُكرت كلمة 'الصلاة' في القرآن تقريبًا؟",a:["٩٩","٨٠","١٠٠","٧٧"],c:0,d:"hard"},
+    {q:"ما السورة الوحيدة التي ذُكر فيها اسم امرأة؟",a:["مريم","فاطمة","النساء","حواء"],c:0,d:"medium"},
+    {q:"كم عدد الحروف المقطعة؟",a:["١٤","١٢","١٦","١٠"],c:0,d:"hard"},
+    {q:"ما معنى 'القرآن' لغةً؟",a:["الجمع والقراءة","الكتاب المقدس","الوحي","النور"],c:0,d:"medium"},
+    {q:"في كم سنة نزل القرآن كاملًا؟",a:["٢٣ سنة","١٠ سنوات","٣٠ سنة","٤٠ سنة"],c:0,d:"medium"},
+  ]},
+  fiqh:{name:"الفقه الإسلامي",icon:"⚖️",q:[
+    {q:"كم عدد أركان الإسلام؟",a:["خمسة","أربعة","ستة","سبعة"],c:0,d:"easy"},
+    {q:"ما أول أركان الإسلام؟",a:["الشهادتان","الصلاة","الزكاة","الصوم"],c:0,d:"easy"},
+    {q:"كم عدد الصلوات المفروضة؟",a:["خمس","ثلاث","أربع","ست"],c:0,d:"easy"},
+    {q:"ما مقدار الزكاة في المال؟",a:["٢.٥٪","١٠٪","٥٪","٢٠٪"],c:0,d:"medium"},
+    {q:"ما الحول في الزكاة؟",a:["سنة قمرية","سنة شمسية","ستة أشهر","ثلاثة أشهر"],c:0,d:"medium"},
+    {q:"ما نصاب الذهب للزكاة؟",a:["٨٥ جرام","٦٠ جرام","١٠٠ جرام","٧٠ جرام"],c:0,d:"hard"},
+    {q:"كم عدد أركان الحج؟",a:["٤","٣","٥","٦"],c:0,d:"hard"},
+    {q:"ما وقت صلاة الفجر؟",a:["من طلوع الفجر للشروق","من الشروق للضحى","من منتصف الليل","من المغرب للعشاء"],c:0,d:"easy"},
+    {q:"كم ركعة صلاة الظهر؟",a:["أربع","ثلاث","اثنتان","خمس"],c:0,d:"easy"},
+    {q:"كم ركعة صلاة المغرب؟",a:["ثلاث","أربع","اثنتان","خمس"],c:0,d:"easy"},
+    {q:"ما الصيام المنهي عنه؟",a:["صوم العيدين","صوم الاثنين","صوم عرفة","صوم عاشوراء"],c:0,d:"medium"},
+    {q:"ما أيام التشريق؟",a:["١١ و١٢ و١٣ ذو الحجة","٨ و٩ و١٠","١و٢و٣ ذو الحجة","أول محرم"],c:0,d:"hard"},
+    {q:"ما طواف الإفاضة؟",a:["ركن من أركان الحج","واجب","سنة","مستحب"],c:0,d:"hard"},
+    {q:"كم ركعة صلاة العشاء؟",a:["أربع","ثلاث","اثنتان","خمس"],c:0,d:"easy"},
+    {q:"ما عدد السنن الرواتب اليومية؟",a:["١٢ ركعة","٨ ركعات","١٠","٦"],c:0,d:"medium"},
+    {q:"ما الغسل الواجب؟",a:["غسل الجنابة","غسل الجمعة","غسل العيد","غسل النظافة"],c:0,d:"medium"},
+    {q:"ما فرائض الوضوء؟",a:["الوجه واليدان والرأس والرجلان","الوجه فقط","الأطراف فقط","الوجه والرأس"],c:0,d:"medium"},
+    {q:"متى تجب الزكاة؟",a:["حول الحول وبلغ النصاب","في رمضان فقط","عند الحج","كل سنة بغض النظر"],c:0,d:"medium"},
+    {q:"ما مقدار الزكاة في الزروع المسقية بالمطر؟",a:["العشر ١٠٪","نصف العشر ٥٪","ربع العشر ٢.٥٪","الخمس ٢٠٪"],c:0,d:"hard"},
+    {q:"ما عدد ركعات التراويح الأشهر عند الجمهور؟",a:["٢٠","٨","١٢","١٦"],c:0,d:"hard"},
+    {q:"كم ركعة صلاة الجمعة؟",a:["ركعتان","أربع","ثلاث","خمس"],c:0,d:"easy"},
+    {q:"ما الأذان؟",a:["إعلام بدخول وقت الصلاة","الدعاء قبل الأكل","ذكر الله","نداء للصيام"],c:0,d:"easy"},
+    {q:"ما شرط قبول الصلاة؟",a:["الطهارة","النية فقط","الوضوء فقط","لا شرط"],c:0,d:"easy"},
+    {q:"ما حكم صلاة العيد؟",a:["واجب (عند بعض) أو سنة مؤكدة","فرض عين","فرض كفاية","مستحب"],c:0,d:"medium"},
+    {q:"ما وقت زكاة الفطر؟",a:["قبل صلاة العيد","بعد العيد","في منتصف رمضان","أول رمضان"],c:0,d:"medium"},
+  ]},
+  sira:{name:"السيرة النبوية",icon:"🕌",q:[
+    {q:"في أي عام وُلد النبي ﷺ؟",a:["عام الفيل ٥٧٠م","٥٦٠م","٥٨٠م","٥٥٠م"],c:0,d:"easy"},
+    {q:"ما اسم والد النبي ﷺ؟",a:["عبد الله","عبد المطلب","أبو طالب","عمر"],c:0,d:"easy"},
+    {q:"ما اسم أول زوجة للنبي ﷺ؟",a:["خديجة","عائشة","فاطمة","أم سلمة"],c:0,d:"easy"},
+    {q:"كم عمر النبي ﷺ حين توفي؟",a:["٦٣","٦٠","٦٥","٧٠"],c:0,d:"easy"},
+    {q:"ما اسم غار الوحي؟",a:["حراء","ثور","أحد","رحمة"],c:0,d:"easy"},
+    {q:"في أي سنة كانت الهجرة؟",a:["٦٢٢م","٦١٠م","٦٣٠م","٦٠٠م"],c:0,d:"medium"},
+    {q:"من رافق النبي ﷺ في الهجرة؟",a:["أبو بكر الصديق","عمر","علي","عثمان"],c:0,d:"easy"},
+    {q:"ما اسم أم النبي ﷺ؟",a:["آمنة بنت وهب","فاطمة بنت أسد","خديجة","أم أيمن"],c:0,d:"easy"},
+    {q:"من أول من أسلم من الرجال؟",a:["أبو بكر الصديق","علي بن أبي طالب","زيد بن حارثة","عثمان"],c:0,d:"hard"},
+    {q:"في أي عام فُتحت مكة؟",a:["٨ هـ","٦ هـ","١٠ هـ","٥ هـ"],c:0,d:"medium"},
+    {q:"ما اسم جد النبي ﷺ الذي رباه؟",a:["عبد المطلب","أبو طالب","عبد الله","وهب"],c:0,d:"easy"},
+    {q:"كم عدد زوجات النبي ﷺ؟",a:["١١","٩","١٢","١٣"],c:0,d:"hard"},
+    {q:"ما أول غزوة في الإسلام؟",a:["ودّان الأبواء","بدر","أحد","الخندق"],c:0,d:"hard"},
+    {q:"ما لقب أبي بكر؟",a:["الصديق","الفاروق","ذو النورين","أسد الله"],c:0,d:"easy"},
+    {q:"ما لقب عمر بن الخطاب؟",a:["الفاروق","الصديق","ذو النورين","حيدرة"],c:0,d:"easy"},
+    {q:"من أشهر كاتب وحي للنبي ﷺ؟",a:["زيد بن ثابت","عمر","علي","معاوية"],c:0,d:"hard"},
+    {q:"أين توفي النبي ﷺ؟",a:["المدينة المنورة","مكة المكرمة","الطائف","جدة"],c:0,d:"easy"},
+    {q:"ما اسم المؤذن الأول في الإسلام؟",a:["بلال بن رباح","أبو بكر","عمر","سعد"],c:0,d:"easy"},
+    {q:"كم مدة خلافة أبي بكر؟",a:["سنتان وبضعة أشهر","٥ سنوات","١٠ سنوات","سنة واحدة"],c:0,d:"medium"},
+    {q:"ما اسم عم النبي ﷺ الذي استشهد في أحد؟",a:["حمزة بن عبد المطلب","أبو طالب","العباس","أبو لهب"],c:0,d:"medium"},
+    {q:"في أي عام نزل الوحي أول مرة؟",a:["٦١٠م","٦٢٢م","٦٠٠م","٦١٥م"],c:0,d:"medium"},
+    {q:"ما اسم معركة الفرقان؟",a:["بدر","أحد","الخندق","خيبر"],c:0,d:"medium"},
+    {q:"كم عمر النبي ﷺ حين بُعث؟",a:["٤٠","٣٥","٤٥","٣٠"],c:0,d:"easy"},
+    {q:"ما اسم 'سيف الله المسلول'؟",a:["خالد بن الوليد","علي","الزبير","عمرو بن العاص"],c:0,d:"easy"},
+    {q:"من هو أول خليفة في الإسلام؟",a:["أبو بكر الصديق","عمر","علي","عثمان"],c:0,d:"easy"},
+  ]},
+  aqeeda:{name:"العقيدة الإسلامية",icon:"🌙",q:[
+    {q:"كم عدد أركان الإيمان؟",a:["ستة","خمسة","أربعة","سبعة"],c:0,d:"easy"},
+    {q:"ما آخر أركان الإيمان؟",a:["الإيمان بالقدر","باليوم الآخر","بالملائكة","بالكتب"],c:0,d:"medium"},
+    {q:"ما معنى التوحيد؟",a:["إفراد الله بالعبادة","كثرة الآلهة","اتباع السنة","الصلاة والصوم"],c:0,d:"easy"},
+    {q:"ما أنواع التوحيد؟",a:["الربوبية والألوهية والأسماء والصفات","العبادة والطاعة","الصلاة والصوم والزكاة","العلم والعمل"],c:0,d:"hard"},
+    {q:"ما الشرك الأكبر؟",a:["صرف العبادة لغير الله","الكبر","العقوق","الغيبة"],c:0,d:"medium"},
+    {q:"من ينفخ في الصور يوم القيامة؟",a:["إسرافيل","جبريل","ميكائيل","عزرائيل"],c:0,d:"medium"},
+    {q:"كم الكتب السماوية الكبرى؟",a:["أربعة","ثلاثة","خمسة","كتابان"],c:0,d:"medium"},
+    {q:"ما آخر الكتب السماوية؟",a:["القرآن","الإنجيل","التوراة","الزبور"],c:0,d:"easy"},
+    {q:"من أول الأنبياء؟",a:["آدم","نوح","إبراهيم","محمد ﷺ"],c:0,d:"easy"},
+    {q:"ما أسماء ملكَي القبر؟",a:["منكر ونكير","جبريل وميكائيل","رضوان ومالك","هاروت وماروت"],c:0,d:"medium"},
+    {q:"كم عدد أسماء الله الحسنى الواردة في الحديث؟",a:["٩٩","١٠٠","٨٨","١٠٨"],c:0,d:"medium"},
+    {q:"ما البرزخ؟",a:["عالم بين الموت والبعث","الجنة","النار","الأرض"],c:0,d:"medium"},
+    {q:"ما الفطرة؟",a:["الدين الحنيف الذي فُطر الناس عليه","الطبيعة فقط","الغريزة","الجبلّة"],c:0,d:"hard"},
+    {q:"ما أول ما يُحاسَب عليه العبد؟",a:["الصلاة","الزكاة","الصيام","الحج"],c:0,d:"medium"},
+    {q:"ما علامات الساعة الكبرى؟",a:["الدجال ويأجوج ومأجوج وعيسى والدابة","الزلازل فقط","الحروب","الأوبئة"],c:0,d:"medium"},
+    {q:"ما الشرك الأصغر؟",a:["الرياء","الكذب","الغيبة","النميمة"],c:0,d:"medium"},
+    {q:"ما الإيمان بالقضاء والقدر؟",a:["الإيمان بعلم الله وكتابته ومشيئته وخلقه","الجبر","الاختيار المطلق","التوكل فقط"],c:0,d:"hard"},
+    {q:"ما الإسلام في أركانه الخمسة؟",a:["الشهادة والصلاة والزكاة والصوم والحج","العبادة والتوحيد","الإيمان والعمل","الأركان والشروط"],c:0,d:"easy"},
+    {q:"ما الولاء والبراء؟",a:["الموالاة لأهل الإيمان والتبرؤ من الشرك","الحب والكره العاطفي","التحالفات","الصداقة"],c:0,d:"hard"},
+    {q:"ما الفرق بين الكفر الأكبر والأصغر؟",a:["الأكبر يُخرج من الملة والأصغر لا","لا فرق","الأكبر أقل خطورة","الأصغر أشد"],c:0,d:"hard"},
+    {q:"ما المعجزة؟",a:["أمر خارق للعادة على يد نبي تحديًا","كرامة لولي","سحر","خيال"],c:0,d:"medium"},
+    {q:"ما الكرامة؟",a:["أمر خارق للعادة لولي صالح","معجزة نبي","سحر","أمنية"],c:0,d:"medium"},
+    {q:"ما العصمة عند أهل السنة؟",a:["للأنبياء في التبليغ","للصحابة كلهم","للخلفاء","للعلماء"],c:0,d:"hard"},
+    {q:"من أول ملك ذُكر في القرآن؟",a:["جبريل في سياق الوحي","ميكائيل","إسرافيل","مالك"],c:0,d:"hard"},
+    {q:"ما مفهوم التوسل الجائز؟",a:["التوسل بالأعمال الصالحة وبذوات الأنبياء (خلاف)","التوسل بالأموات","التوسل بالأصنام","لا يوجد"],c:0,d:"hard"},
+  ]},
+  morals:{name:"الأخلاق الإسلامية",icon:"🌸",q:[
+    {q:"ما خُلق النبي ﷺ الأبرز؟",a:["الصدق والأمانة","الكرم فقط","الشجاعة فقط","الحلم فقط"],c:0,d:"easy"},
+    {q:"ما الغيبة؟",a:["ذكر أخاك بما يكره","الكذب عليه","شتمه أمامه","نقد أفعاله"],c:0,d:"easy"},
+    {q:"ما النميمة؟",a:["نقل الكلام بين الناس بقصد الإفساد","الكذب","الغيبة","الحسد"],c:0,d:"easy"},
+    {q:"ما الكبر؟",a:["بطر الحق وغمط الناس","الثقة بالنفس","المطالبة بالحق","التفوق"],c:0,d:"medium"},
+    {q:"ما العدل في الإسلام؟",a:["إعطاء كل ذي حق حقه","المساواة التامة","التمييز الإيجابي","الإنصاف للأقوياء"],c:0,d:"medium"},
+    {q:"ما صلة الرحم؟",a:["التواصل والإحسان للأقارب","الزيارة فقط","المال فقط","الدعاء فقط"],c:0,d:"easy"},
+    {q:"ما الإحسان؟",a:["أن تعبد الله كأنك تراه","التطوع فقط","الصدقة فقط","التواضع"],c:0,d:"medium"},
+    {q:"ما التوبة الصحيحة؟",a:["الندم والإقلاع والعزم على عدم العودة","الاعتراف فقط","الدعاء فقط","الصيام فقط"],c:0,d:"medium"},
+    {q:"ما الشكر الكامل؟",a:["بالقلب واللسان والجوارح","باللسان فقط","بالعمل فقط","بالدعاء فقط"],c:0,d:"medium"},
+    {q:"ما الحسد المذموم؟",a:["تمني زوال نعمة الغير","تمني مثلها لنفسك","الغبطة","المنافسة"],c:0,d:"medium"},
+    {q:"ما حق الوالدين؟",a:["البر والإحسان وعدم التأفف","الطاعة فقط","المال فقط","الزيارة فقط"],c:0,d:"easy"},
+    {q:"ما الأمانة؟",a:["أداء الحقوق لأصحابها","حفظ الأسرار فقط","صدق الحديث","حفظ المال"],c:0,d:"medium"},
+    {q:"ما التواضع؟",a:["خفض الجناح للناس مع علو الهمة","ذم النفس","الإهمال","قلة الطموح"],c:0,d:"medium"},
+    {q:"ما الرياء؟",a:["إظهار العبادة للناس لا لله","الإخلاص","التعبد السري","الخشوع"],c:0,d:"easy"},
+    {q:"ما الورع؟",a:["اجتناب الشبهات خشية الحرام","الكثرة في العبادة","الزهد في الدنيا","التقشف"],c:0,d:"hard"},
+    {q:"ما القناعة؟",a:["الرضا بما قسم الله","الكسل","الزهد التام","الفقر"],c:0,d:"medium"},
+    {q:"ما العفة؟",a:["الكف عن المحارم وما يُشين","الصوم","الخلوة","العزلة"],c:0,d:"medium"},
+    {q:"ما الصبر الأفضل؟",a:["الصبر في بداية المصيبة","بعد التأقلم","حين الراحة","كله سواء"],c:0,d:"hard"},
+    {q:"ما الشجاعة المحمودة؟",a:["وضع الشيء في موضعه من قوة وحكمة","التهور","الخوف المفرط","الغيرة"],c:0,d:"hard"},
+    {q:"ما حق الجار؟",a:["الإحسان إليه ورد الأذى","التجاهل","المصانعة","الرقابة"],c:0,d:"easy"},
+    {q:"ما معنى الحياء من الإيمان؟",a:["يمنع صاحبه من القبائح","يجعله ضعيفًا","للنساء فقط","لا علاقة له بالإيمان"],c:0,d:"easy"},
+    {q:"ما الغبطة المحمودة؟",a:["تمني مثل نعمة الغير دون زوالها","الحسد","الحقد","الحزن"],c:0,d:"medium"},
+    {q:"ما معنى الإخلاص؟",a:["إفراد الله بالقصد في العبادة","الصدق مع الناس","الاجتهاد","الإتقان"],c:0,d:"medium"},
+    {q:"ما حق الطريق؟",a:["غض البصر ورد السلام وإزالة الأذى","المرور بحرية","السرعة","التوقف"],c:0,d:"medium"},
+    {q:"ما العفو والصفح؟",a:["التجاوز عن الخطأ ابتداءً","العقاب بعدالة","الانتقام","الإهمال"],c:0,d:"easy"},
+  ]},
+  history:{name:"التاريخ الإسلامي",icon:"🏛️",q:[
+    {q:"من بنى الكعبة المشرفة؟",a:["إبراهيم وإسماعيل عليهما السلام","النبي ﷺ","عمر","سليمان"],c:0,d:"easy"},
+    {q:"من أسس الدولة الأموية؟",a:["معاوية بن أبي سفيان","عثمان","يزيد","مروان"],c:0,d:"medium"},
+    {q:"في أي عام سقطت بغداد على المغول؟",a:["٦٥٦ هـ","٥٥٠ هـ","٧٠٠ هـ","٦٠٠ هـ"],c:0,d:"hard"},
+    {q:"من قاد فتح مصر؟",a:["عمرو بن العاص","خالد بن الوليد","عقبة بن نافع","موسى بن نصير"],c:0,d:"medium"},
+    {q:"من فتح الأندلس؟",a:["طارق بن زياد","موسى بن نصير","عمرو بن العاص","عقبة بن نافع"],c:0,d:"medium"},
+    {q:"من أسس الدولة العباسية؟",a:["أبو العباس السفاح","المنصور","هارون الرشيد","المأمون"],c:0,d:"medium"},
+    {q:"ما المعركة التي هزم فيها المسلمون التتار؟",a:["عين جالوت","القادسية","بدر","اليرموك"],c:0,d:"hard"},
+    {q:"من صلاح الدين الأيوبي؟",a:["محرر القدس من الصليبيين","خليفة عباسي","سلطان مغولي","ملك الأندلس"],c:0,d:"easy"},
+    {q:"في أي عام فتح صلاح الدين القدس؟",a:["٥٨٣ هـ","٦٠٠ هـ","٥٥٠ هـ","٦٥٦ هـ"],c:0,d:"hard"},
+    {q:"من أسس الدولة العثمانية؟",a:["عثمان بن أرطغرل","محمد الفاتح","سليمان القانوني","بايزيد"],c:0,d:"medium"},
+    {q:"متى فتح محمد الفاتح القسطنطينية؟",a:["٨٥٧ هـ ١٤٥٣م","٩٠٠ هـ","٨٠٠ هـ","٧٥٠ هـ"],c:0,d:"hard"},
+    {q:"متى سقطت غرناطة آخر معاقل الأندلس؟",a:["٨٩٧ هـ ١٤٩٢م","٧٥٠ هـ","١٠٠٠ هـ","٨٠٠ هـ"],c:0,d:"hard"},
+    {q:"من أشهر رحالة المسلمين في القرن الثامن الهجري؟",a:["ابن بطوطة","ابن خلدون","ابن سينا","البيروني"],c:0,d:"easy"},
+    {q:"من بنى مدينة بغداد؟",a:["المنصور العباسي","هارون الرشيد","المأمون","المعتصم"],c:0,d:"medium"},
+    {q:"ما أول عاصمة للخلافة الإسلامية بعد وفاة النبي ﷺ؟",a:["المدينة المنورة","مكة","الكوفة","دمشق"],c:0,d:"easy"},
+    {q:"متى انتهت الخلافة العثمانية رسميًا؟",a:["١٩٢٤م","١٩١٤م","١٩٠٠م","١٩٣٠م"],c:0,d:"hard"},
+    {q:"في أي عام فُتحت القدس في عهد عمر؟",a:["١٦ هـ","٢٠ هـ","١٢ هـ","٢٥ هـ"],c:0,d:"hard"},
+    {q:"من قاد فتح بلاد الشام؟",a:["أبو عبيدة عامر الجراح","خالد بن الوليد","عمرو بن العاص","سعد"],c:0,d:"medium"},
+    {q:"في أي قرن هجري حكم هارون الرشيد؟",a:["القرن الثاني","الأول","الثالث","الرابع"],c:0,d:"medium"},
+    {q:"ما الدولة التي ضمت الأندلس؟",a:["الأموية","العباسية","الفاطمية","العثمانية"],c:0,d:"medium"},
+    {q:"من أول من جمع القرآن في مصحف؟",a:["أبو بكر الصديق","عثمان","علي","عمر"],c:0,d:"medium"},
+    {q:"ما موقعة القادسية؟",a:["معركة فتح فارس ١٥ هـ","فتح الشام","فتح مصر","فتح الأندلس"],c:0,d:"hard"},
+    {q:"من أشهر قادة المسلمين في موقعة اليرموك؟",a:["خالد بن الوليد وأبو عبيدة","عمرو بن العاص","سعد بن أبي وقاص","طارق بن زياد"],c:0,d:"hard"},
+    {q:"في أي عام بُنيت قبة الصخرة؟",a:["٧٢ هـ ٦٩١م","١٠٠ هـ","٥٠ هـ","١٥٠ هـ"],c:0,d:"hard"},
+    {q:"ما أول دولة إسلامية كبرى بعد الخلفاء الراشدين؟",a:["الدولة الأموية","العباسية","الفاطمية","العثمانية"],c:0,d:"medium"},
+  ]}
+};
+
+// ==================================================
+// SHOP
+// ==================================================
+const SHOP = [
+  {id:"hint50",name:"مساعدة ٥٠/٥٠",icon:"✂️",desc:"احذف إجابتين خاطئتين",price:30,type:"powerup",max:5},
+  {id:"extratime",name:"وقت إضافي",icon:"⏱️",desc:"أضف ١٠ ثوانٍ للمؤقت",price:25,type:"powerup",max:5},
+  {id:"skipq",name:"تخطي السؤال",icon:"⏭️",desc:"تخطَّ سؤالاً صعبًا",price:40,type:"powerup",max:3},
+  {id:"doublecoins",name:"مضاعفة العملات",icon:"💰",desc:"ضاعف عملات الجولة القادمة",price:60,type:"powerup",max:3},
+  {id:"theme_green",name:"ثيم الجنة الخضراء",icon:"🌿",desc:"خلفية خضراء هادئة",price:80,type:"theme",max:1},
+  {id:"theme_blue",name:"ثيم سماء الليل",icon:"🌌",desc:"خلفية زرقاء داكنة",price:80,type:"theme",max:1},
+  {id:"theme_purple",name:"ثيم الياقوت",icon:"💎",desc:"ثيم بنفسجي ملكي فاخر",price:100,type:"theme",max:1},
+  {id:"badge_hafiz",name:"شارة الحافظ",icon:"🏅",desc:"شارة فخرية في نتائجك",price:150,type:"badge",max:1},
+  {id:"badge_alim",name:"شارة العالم",icon:"🎓",desc:"للمتفوق في كل التصنيفات",price:200,type:"badge",max:1},
+  {id:"badge_mujahid",name:"شارة المجاهد",icon:"⚔️",desc:"لمن يلعب بلا توقف!",price:120,type:"badge",max:1},
+  {id:"boost_streak",name:"سلسلة مضمونة",icon:"🔥",desc:"ابدأ الجولة بسلسلة ×٣ مجانًا",price:50,type:"boost",max:3},
+  {id:"boost_nopunish",name:"درع الأخطاء",icon:"🛡️",desc:"لا تخسر السلسلة من خطأ واحد",price:45,type:"boost",max:3},
+];
+
+// ==================================================
+// STATE
+// ==================================================
+let coins = +localStorage.getItem('iq_coins')||0;
+let inv = JSON.parse(localStorage.getItem('iq_inv')||'{}');
+let activeTheme = localStorage.getItem('iq_theme')||'default';
+let selectedCat=null,curQs=[],qIdx=0,score=0,streak=0,earned=0;
+let timer=null,timeLeft=15,answered=false;
+let usedH=false,usedT=false,usedS=false,boostStreak=false,boostNoPunish=false,doubleCoins=false;
+const TMAX=15,CIRC=144.5,LABELS=["أ","ب","ج","د"];
+
+function save(){localStorage.setItem('iq_coins',coins);localStorage.setItem('iq_inv',JSON.stringify(inv));localStorage.setItem('iq_theme',activeTheme);}
+function refreshCoins(){document.getElementById('coinDisp').textContent=ar(coins);const s=document.getElementById('shopCoins');if(s)s.textContent=ar(coins);}
+
+// Build categories
+const cg=document.getElementById('catsGrid');
+Object.entries(QDB).forEach(([k,cat])=>{
+  const b=document.createElement('button');
+  b.className='cat-btn';b.id='cat_'+k;b.onclick=()=>selCat(k);
+  b.innerHTML=`<span class="cat-icon">${cat.icon}</span><span class="cat-name">${cat.name}</span><span class="cat-count">${cat.q.length} سؤال</span>`;
+  cg.appendChild(b);
+});
+
+function selCat(k){selectedCat=k;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('cat_'+k).classList.add('selected');}
+
+function startGame(){
+  if(!selectedCat){showToast('اختر تصنيفًا أولاً!');return;}
+  curQs=shuffle([...QDB[selectedCat].q]).slice(0,10);
+  qIdx=0;score=0;streak=0;earned=0;usedH=false;usedT=false;usedS=false;
+  boostStreak=(inv['boost_streak']||0)>0;
+  boostNoPunish=(inv['boost_nopunish']||0)>0;
+  doubleCoins=(inv['doublecoins']||0)>0;
+  if(boostStreak){streak=3;useInv('boost_streak');}
+  showScreen('quizScreen');
+  renderPUBar();
+  showQ();
+}
+
+function renderPUBar(){
+  const bar=document.getElementById('puBar');bar.innerHTML='';
+  [{id:'hint50',lbl:'✂️ ٥٠/٥٠'},{id:'extratime',lbl:'⏱️ +١٠ث'},{id:'skipq',lbl:'⏭️ تخطي'}].forEach(it=>{
+    const n=inv[it.id]||0;
+    if(n>0){const b=document.createElement('button');b.className='pu-btn';b.textContent=`${it.lbl} (${ar(n)})`;b.onclick=()=>activatePU(it.id);bar.appendChild(b);}
+  });
+}
+
+function activatePU(id){
+  if(answered)return;
+  if(id==='hint50'&&!usedH){usedH=true;useInv('hint50');const w=[...document.querySelectorAll('.ans-btn')].filter(b=>b.dataset.correct==='false');shuffle(w).slice(0,2).forEach(b=>{b.style.opacity='.2';b.disabled=true;});showToast('تم حذف إجابتين خاطئتين!');renderPUBar();}
+  else if(id==='extratime'&&!usedT){usedT=true;useInv('extratime');timeLeft=Math.min(timeLeft+10,25);updateTimer();showToast('+١٠ ثوانٍ!');renderPUBar();}
+  else if(id==='skipq'&&!usedS){usedS=true;useInv('skipq');clearInterval(timer);answered=true;showToast('تم التخطي!');setTimeout(nextQ,700);renderPUBar();}
+}
+
+function useInv(id){if(inv[id]&&inv[id]>0){inv[id]--;if(inv[id]===0)delete inv[id];save();}}
+
+function showQ(){
+  answered=false;clearInterval(timer);timeLeft=TMAX;
+  const q=curQs[qIdx];const cat=QDB[selectedCat];
+  document.getElementById('qNum').textContent=`السؤال ${ar(qIdx+1)} / ${ar(curQs.length)}`;
+  document.getElementById('scoreDisp').textContent=ar(score);
+  document.getElementById('progFill').style.width=(qIdx/curQs.length*100)+'%';
+  document.getElementById('qTag').innerHTML=`${cat.icon} ${cat.name} &nbsp;|&nbsp;<span class="diff-badge diff-${q.d}">${dlbl(q.d)}</span>`;
+  document.getElementById('qText').textContent=q.q;
+  const ads=q.a.map((t,i)=>({t,ok:i===q.c}));const sh=shuffle(ads);
+  const grid=document.getElementById('answersGrid');grid.innerHTML='';
+  sh.forEach((ans,i)=>{const btn=document.createElement('button');btn.className='ans-btn';btn.dataset.correct=ans.ok;btn.onclick=()=>handleAns(btn);btn.innerHTML=`<span class="ans-lbl">${LABELS[i]}</span><span>${ans.t}</span>`;grid.appendChild(btn);});
+  const sp=document.getElementById('streakPill');
+  if(streak>=2){sp.style.display='inline-flex';document.getElementById('streakCnt').textContent=ar(streak);}else sp.style.display='none';
+  updateTimer();
+  timer=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timer);autoTimeout();}},1000);
+}
+
+function updateTimer(){
+  const off=CIRC*(1-timeLeft/TMAX);
+  const c=document.getElementById('tCircle');c.style.strokeDashoffset=off;c.style.stroke=timeLeft>5?'var(--gold)':'#FF6B6B';
+  document.getElementById('tNum').textContent=ar(timeLeft);
+}
+
+function handleAns(btn){
+  if(answered)return;answered=true;clearInterval(timer);
+  const ok=btn.dataset.correct==='true';
+  document.querySelectorAll('.ans-btn').forEach(b=>{b.disabled=true;if(b.dataset.correct==='true')b.classList.add('correct');});
+  if(ok){
+    btn.classList.add('correct');streak++;
+    const pts=streak>=5?30:streak>=3?20:streak>=2?15:10;score+=pts;
+    const c=streak>=3?3:streak>=2?2:1;earned+=c;
+    showFb(true,streak,pts);spawnParticles();
+  }else{
+    btn.classList.add('wrong');if(!boostNoPunish)streak=0;showFb(false);
+  }
+  setTimeout(nextQ,1700);
+}
+
+function autoTimeout(){if(answered)return;answered=true;document.querySelectorAll('.ans-btn').forEach(b=>{b.disabled=true;if(b.dataset.correct==='true')b.classList.add('correct');});streak=0;showFb(null);setTimeout(nextQ,1700);}
+
+function showFb(ok,st=0,pts=0){
+  const p=document.getElementById('feedback');
+  const [ic,tx,su]=[document.getElementById('fbIcon'),document.getElementById('fbText'),document.getElementById('fbSub')];
+  if(ok===true){ic.textContent=st>=5?'🌟':st>=3?'🔥':'✅';tx.textContent=st>=5?`سلسلة ${ar(st)} مذهلة!`:st>=3?`سلسلة ${ar(st)} 🔥`:pickR(["أحسنت!","صحيح!","ممتاز!","رائع!","بارك الله فيك!"]);su.textContent=`+${ar(pts)} نقطة`;}
+  else if(ok===false){ic.textContent='❌';tx.textContent=pickR(["إجابة خاطئة","للأسف ليست صحيحة","حاول مرة أخرى"]);su.textContent='راجع الإجابة الصحيحة';}
+  else{ic.textContent='⏰';tx.textContent='انتهى الوقت!';su.textContent='';}
+  p.classList.add('show');setTimeout(()=>p.classList.remove('show'),1400);
+}
+
+function nextQ(){qIdx++;if(qIdx>=curQs.length)showResult();else showQ();}
+
+function showResult(){
+  clearInterval(timer);
+  const pct=Math.round(score/(curQs.length*30)*100);
+  let add=doubleCoins?earned*2:earned;if(doubleCoins){useInv('doublecoins');showToast('🎉 عملات مضاعفة!');}
+  coins+=add;save();refreshCoins();
+  showScreen('resultScreen');
+  document.getElementById('rPts').textContent=ar(score);
+  document.getElementById('rCircle').style.setProperty('--pct',Math.min(pct,100));
+  document.getElementById('rCoins').textContent=`🪙 +${ar(add)} عملة`;
+  let badge=inv['badge_alim']?' 🎓':inv['badge_hafiz']?' 🏅':'';
+  let stars,msg,sub;
+  if(pct>=90){stars='⭐⭐⭐';msg='ما شاء الله! نتيجة مثالية'+badge;sub='أنت من خيرة المتفوقين 🏆';}
+  else if(pct>=70){stars='⭐⭐';msg='أداء رائع'+badge;sub='تقترب من الإتقان! 📚';}
+  else if(pct>=50){stars='⭐';msg='أداء جيد'+badge;sub='المراجعة تزيد المعرفة 🌱';}
+  else{stars='';msg='تحتاج مزيدًا من الدراسة';sub='إن شاء الله تتحسن 💪';}
+  document.getElementById('rStars').textContent=stars;document.getElementById('rMsg').textContent=msg;document.getElementById('rSub').textContent=sub;
+  if(pct>=70)for(let i=0;i<3;i++)setTimeout(spawnParticles,i*500);
+}
+
+function restartGame(){startGame();}
+
+function openShop(){
+  setNavActive('navShop');showScreen('shopScreen');
+  document.getElementById('shopCoins').textContent=ar(coins);
+  renderShop();
+}
+
+function renderShop(){
+  const el=document.getElementById('shopContent');
+  document.getElementById('shopCoins').textContent=ar(coins);
+  const sections={powerup:'⚡ مساعدات اللعب',theme:'🎨 الثيمات',badge:'🏆 الشارات',boost:'🚀 المحفزات'};
+  let html='';
+  Object.entries(sections).forEach(([type,title])=>{
+    const items=SHOP.filter(i=>i.type===type);
+    html+=`<div class="shop-section-title">${title}</div><div class="shop-grid">`;
+    items.forEach(item=>{
+      const owned=inv[item.id]||0;const maxed=owned>=item.max;const canBuy=coins>=item.price&&!maxed;
+      html+=`<div class="shop-item ${owned>0?'owned':''}">
+        ${owned>0?`<div class="owned-badge">${item.max>1?`${ar(owned)}/${ar(item.max)}`:'مملوك ✓'}</div>`:''}
+        <span class="shop-item-icon">${item.icon}</span>
+        <div class="shop-item-name">${item.name}</div>
+        <div class="shop-item-desc">${item.desc}</div>
+        <div class="shop-price">🪙 ${ar(item.price)}</div><br>
+        <button class="shop-buy-btn" ${!canBuy?'disabled':''} onclick="buyItem('${item.id}')">
+          ${maxed?'مكتمل ✓':!canBuy?'رصيد غير كافٍ':'شراء ✦'}
+        </button>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+function buyItem(id){
+  const item=SHOP.find(i=>i.id===id);if(!item)return;
+  if(coins<item.price){showToast('رصيد غير كافٍ!');return;}
+  const owned=inv[id]||0;if(owned>=item.max){showToast('لقد اشتريت الحد الأقصى!');return;}
+  coins-=item.price;inv[id]=(owned+1);
+  if(item.type==='theme'){activeTheme=id;applyTheme();}
+  save();refreshCoins();renderShop();
+  showToast(`تم شراء "${item.name}" 🎉`);spawnParticles();
+}
+
+function applyTheme(){
+  const themes={theme_green:{d:'#071210',d2:'#0E1F1C'},theme_blue:{d:'#070D1A',d2:'#0D1525'},theme_purple:{d:'#0C0714',d2:'#160E22'},default:{d:'#08080E',d2:'#10101A'}};
+  const t=themes[activeTheme]||themes.default;
+  document.body.style.setProperty('--dark',t.d);document.body.style.setProperty('--dark2',t.d2);
+}
+
+function goHome(){
+  setNavActive('navHome');showScreen('welcomeScreen');refreshCoins();
+  const area=document.getElementById('activeArea');
+  const acts=[];
+  if((inv['boost_streak']||0)>0)acts.push(`🔥 سلسلة مضمونة (${ar(inv['boost_streak']||0)})`);
+  if((inv['boost_nopunish']||0)>0)acts.push(`🛡️ بلا عقوبة (${ar(inv['boost_nopunish']||0)})`);
+  if((inv['doublecoins']||0)>0)acts.push(`💰 عملات مضاعفة (${ar(inv['doublecoins']||0)})`);
+  if(acts.length){area.style.display='flex';area.innerHTML=acts.map(a=>`<span class="active-chip">${a}</span>`).join('');}else area.style.display='none';
+}
+
+function setNavActive(id){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id)?.classList.add('active');}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+function spawnParticles(){
+  const c=document.getElementById('particles');
+  const cls=['#C9A84C','#E8C96E','#27A85A','#F1C40F','#FF6B6B','#7EFFA5'];
+  const cx=window.innerWidth/2,cy=window.innerHeight/2;
+  for(let i=0;i<20;i++){const p=document.createElement('div');p.className='particle';const a=Math.random()*360,d=80+Math.random()*220;p.style.cssText=`left:${cx}px;top:${cy}px;background:${cls[i%cls.length]};--dx:translate(${Math.cos(a*Math.PI/180)*d}px,${Math.sin(a*Math.PI/180)*d}px);animation-duration:${.6+Math.random()*.6}s;animation-delay:${Math.random()*.2}s;width:${4+Math.random()*9}px;height:${4+Math.random()*9}px;`;c.appendChild(p);setTimeout(()=>p.remove(),1500);}
+}
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function pickR(a){return a[Math.floor(Math.random()*a.length)];}
+function ar(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function dlbl(d){return d==='easy'?'سهل':d==='medium'?'متوسط':'صعب';}
+
+refreshCoins();applyTheme();
+</script>
+</body>
+</html>
